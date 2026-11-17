@@ -1443,14 +1443,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26d6499a6bd256e47b859377446493a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.CustomPassVolume
-  m_IsGlobal: 0
+  m_IsGlobal: 1
   fadeRadius: 0
   priority: 0
   customPasses:
   - rid: 1113938692153016320
-  injectionPoint: 3
+  injectionPoint: 2
   m_TargetCamera: {fileID: 844096986}
-  useTargetCamera: 1
+  useTargetCamera: 0
   references:
     version: 2
     RefIds:
@@ -1466,7 +1466,7 @@ MonoBehaviour:
         m_Version: 0
         fullscreenPassMaterial: {fileID: 2100000, guid: bbca3ee029c9e0041b6c99cedad66525, type: 2}
         materialPassIndex: 0
-        materialPassName: Custom Pass 0
+        materialPassName: DrawProcedural
         fetchColorBuffer: 0
 --- !u!4 &2063378028
 Transform:
@@ -1550,6 +1550,10 @@ PrefabInstance:
     - target: {fileID: 7347842524189094161, guid: dbc1d9a624123ee49b6570c090757b9b, type: 3}
       propertyPath: clearColorMode
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7347842524189094161, guid: dbc1d9a624123ee49b6570c090757b9b, type: 3}
+      propertyPath: exposureTarget
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 7347842524189094161, guid: dbc1d9a624123ee49b6570c090757b9b, type: 3}
       propertyPath: fullscreenPassthrough
