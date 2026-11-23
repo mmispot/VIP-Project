@@ -144,7 +144,7 @@ Material:
     - _BlendMode: 0
     - _BlueChannal: 1
     - _CoatMask: 0
-    - _ColorMode: 1
+    - _ColorMode: 0
     - _CullMode: 2
     - _CullModeForward: 2
     - _Cutoff: 0.5
@@ -208,7 +208,7 @@ Material:
     - _ReceivesSSRTransparent: 0
     - _RedChannal: 1
     - _RefractionModel: 0
-    - _Severity: 1
+    - _Severity: 0
     - _Smoothness: 0.5
     - _SmoothnessRemapMax: 1
     - _SmoothnessRemapMin: 0
