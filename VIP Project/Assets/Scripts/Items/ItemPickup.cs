@@ -52,13 +52,19 @@ namespace VIPProject.Items
                 transform.position = _basePosition + Vector3.up * (Mathf.Sin(Time.time * bobSpeed) * bobHeight);
         }
 
+        /// <summary>Overrides the prompt label for pickups spawned at runtime (e.g. "Red Crate").</summary>
+        public void SetLabel(string label)
+        {
+            _prompt = string.IsNullOrEmpty(label) ? verb : $"{verb} {label}";
+        }
+
         public void Interact(GameObject interactor)
         {
             if (_collected) return;
             _collected = true;
 
             PickedUp?.Invoke(payload);
-            onPickedUp.Invoke();
+            onPickedUp?.Invoke(); // null when the pickup was added at runtime (e.g. spawned by the puzzle)
             gameObject.SetActive(false);
         }
     }
