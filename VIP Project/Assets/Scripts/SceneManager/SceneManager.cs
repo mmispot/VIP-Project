@@ -1,8 +1,11 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class GameSceneManager : MonoBehaviour
 {
+    public RectTransform disabilityScreen;
+
     public static GameSceneManager Instance { get; private set; }
 
     private void Awake()
@@ -17,4 +20,6 @@ public class GameSceneManager : MonoBehaviour
     public void LoadEnd() => SceneManager.LoadScene("End");
 
     public void Quit() => Application.Quit();
+
+    public void SpawnDisabilityScreen() => disabilityScreen.gameObject.SetActive(true);
 }
