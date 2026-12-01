@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: ColorBlindness_m
+  m_Name: TritanColorBlindness_m
   m_Shader: {fileID: -6465566751694194690, guid: 02e466cc40456904aa2d48ddab46ba26, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -144,7 +144,7 @@ Material:
     - _BlendMode: 0
     - _BlueChannal: 1
     - _CoatMask: 0
-    - _ColorMode: 0
+    - _ColorMode: 1
     - _CullMode: 2
     - _CullModeForward: 2
     - _Cutoff: 0.5
@@ -208,7 +208,7 @@ Material:
     - _ReceivesSSRTransparent: 0
     - _RedChannal: 1
     - _RefractionModel: 0
-    - _Severity: 0
+    - _Severity: 1
     - _Smoothness: 0.5
     - _SmoothnessRemapMax: 1
     - _SmoothnessRemapMin: 0

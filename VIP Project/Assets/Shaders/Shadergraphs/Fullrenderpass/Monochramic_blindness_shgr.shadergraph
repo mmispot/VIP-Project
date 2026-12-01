@@ -337,6 +337,9 @@
         },
         {
             "m_Id": "ea2ec7feb55e423bbdb18092ca50a6b8"
+        },
+        {
+            "m_Id": "475dd69050394ae9a42fbe810ef450f2"
         }
     ],
     "m_StickyNoteDatas": [],
@@ -2298,7 +2301,7 @@
     ],
     "synonyms": [],
     "m_Precision": 0,
-    "m_PreviewExpanded": false,
+    "m_PreviewExpanded": true,
     "m_DismissedVersion": 0,
     "m_PreviewMode": 0,
     "m_CustomColors": {
@@ -2338,7 +2341,7 @@
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
     "m_ObjectId": "0932d7c4cfe243f6931a346b63ade83c",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Property",
     "m_DrawState": {
@@ -3067,7 +3070,7 @@
     "m_Type": "UnityEditor.ShaderGraph.AddNode",
     "m_ObjectId": "1ba188c68936413e92eb290d7dd4662e",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Add",
     "m_DrawState": {
@@ -5379,6 +5382,17 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.GroupData",
+    "m_ObjectId": "475dd69050394ae9a42fbe810ef450f2",
+    "m_Title": "Greying and Darkness/Lightness Levels",
+    "m_Position": {
+        "x": -44.0,
+        "y": -2534.666748046875
+    }
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
     "m_ObjectId": "479bd624c4c94d60bbd799ce24c799b2",
     "m_Id": 0,
@@ -5755,7 +5769,7 @@
     "m_StageCapability": 3,
     "m_CustomBinding": "",
     "m_Value": {
-        "e00": 24.0,
+        "e00": 30.0,
         "e01": 2.0,
         "e02": 2.0,
         "e03": 2.0,
@@ -6122,7 +6136,7 @@
     "m_Type": "UnityEditor.ShaderGraph.DotProductNode",
     "m_ObjectId": "545c992c292749788f1e150e7dccf9e9",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Dot Product",
     "m_DrawState": {
@@ -6755,7 +6769,7 @@
     "m_Type": "UnityEditor.ShaderGraph.MaximumNode",
     "m_ObjectId": "6203a74281cb453a95c5a599e29fa011",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Maximum",
     "m_DrawState": {
@@ -8210,7 +8224,7 @@
     "m_Type": "UnityEditor.ShaderGraph.SmoothstepNode",
     "m_ObjectId": "76b8b6e3beed43c9aa51dadd608fbe19",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Smoothstep",
     "m_DrawState": {
@@ -10566,7 +10580,7 @@
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
     "m_ObjectId": "9eff58d8bef04d4b9b00a88275e4801f",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Property",
     "m_DrawState": {
@@ -10659,9 +10673,9 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -2688.66650390625,
-            "y": -1162.6666259765625,
-            "width": 148.666748046875,
+            "x": -2680.66650390625,
+            "y": -1126.6666259765625,
+            "width": 148.66650390625,
             "height": 130.6666259765625
         }
     },
@@ -11183,7 +11197,7 @@
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
     "m_ObjectId": "aeb8e95a0ad34bcaa99a339b36c039c6",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Property",
     "m_DrawState": {
@@ -12545,7 +12559,7 @@
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
     "m_ObjectId": "cc14c4f4ef0543c59d3c5030008c5cb1",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Multiply",
     "m_DrawState": {
@@ -12781,9 +12795,9 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -2486.66650390625,
-            "y": -1162.6666259765625,
-            "width": 131.33349609375,
+            "x": -2478.66650390625,
+            "y": -1126.6666259765625,
+            "width": 131.333251953125,
             "height": 120.0
         }
     },
@@ -13719,7 +13733,7 @@
     "m_Type": "UnityEditor.ShaderGraph.SmoothstepNode",
     "m_ObjectId": "e6a1887fbe514c939fc82eb65cf525c2",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Smoothstep",
     "m_DrawState": {
@@ -14716,7 +14730,7 @@
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
     "m_ObjectId": "ff5441e264b648768be97ee705024685",
     "m_Group": {
-        "m_Id": ""
+        "m_Id": "475dd69050394ae9a42fbe810ef450f2"
     },
     "m_Name": "Property",
     "m_DrawState": {

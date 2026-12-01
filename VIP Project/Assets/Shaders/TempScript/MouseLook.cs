@@ -3,12 +3,17 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
-// Put this on the Camera. Mouse look only, no movement.
+// Put this on the Camera. Mouse look + WASD/QE free-fly (debug cam).
 public class MouseLook : MonoBehaviour
 {
     [SerializeField] float sensitivity = 0.1f;   // degrees per mouse unit
     [SerializeField] float minPitch = -89f;
     [SerializeField] float maxPitch = 89f;
+
+    [Header("Movement")]
+    [SerializeField] float moveSpeed = 5f;       // units per second
+    [SerializeField] float fastMultiplier = 4f;  // while holding Left Shift
+    [SerializeField] float slowMultiplier = 0.2f; // while holding Left Ctrl
 
     float yaw;
     float pitch;
@@ -37,6 +42,67 @@ public class MouseLook : MonoBehaviour
         yaw += delta.x * sensitivity;
         pitch = Mathf.Clamp(pitch - delta.y * sensitivity, minPitch, maxPitch);
         transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+
+        Move();
+    }
+
+    void Move()
+    {
+        // x = strafe (A/D), y = vertical (Q/E), z = forward (W/S)
+        Vector3 input = ReadMoveInput();
+        if (input == Vector3.zero) return;
+
+        float speed = moveSpeed;
+        if (FastHeld()) speed *= fastMultiplier;
+        if (SlowHeld()) speed *= slowMultiplier;
+
+        // Forward/strafe follow where the camera looks; Q/E move along world up/down.
+        Vector3 dir = transform.right * input.x + Vector3.up * input.y + transform.forward * input.z;
+        if (dir.sqrMagnitude > 1f) dir.Normalize();
+
+        // unscaledDeltaTime so it still works if Time.timeScale = 0 (paused debugging).
+        transform.position += dir * (speed * Time.unscaledDeltaTime);
+    }
+
+    Vector3 ReadMoveInput()
+    {
+        Vector3 v = Vector3.zero;
+#if ENABLE_INPUT_SYSTEM
+        Keyboard k = Keyboard.current;
+        if (k == null) return v;
+        if (k.wKey.isPressed) v.z += 1f;
+        if (k.sKey.isPressed) v.z -= 1f;
+        if (k.dKey.isPressed) v.x += 1f;
+        if (k.aKey.isPressed) v.x -= 1f;
+        if (k.eKey.isPressed) v.y += 1f;
+        if (k.qKey.isPressed) v.y -= 1f;
+#else
+        if (Input.GetKey(KeyCode.W)) v.z += 1f;
+        if (Input.GetKey(KeyCode.S)) v.z -= 1f;
+        if (Input.GetKey(KeyCode.D)) v.x += 1f;
+        if (Input.GetKey(KeyCode.A)) v.x -= 1f;
+        if (Input.GetKey(KeyCode.E)) v.y += 1f;
+        if (Input.GetKey(KeyCode.Q)) v.y -= 1f;
+#endif
+        return v;
+    }
+
+    bool FastHeld()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+#else
+        return Input.GetKey(KeyCode.LeftShift);
+#endif
+    }
+
+    bool SlowHeld()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.leftCtrlKey.isPressed;
+#else
+        return Input.GetKey(KeyCode.LeftControl);
+#endif
     }
 
     bool EscapePressed()
