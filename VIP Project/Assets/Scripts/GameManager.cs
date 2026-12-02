@@ -105,21 +105,11 @@ namespace VIPProject.Core.GameManager
 		/// <returns>Random char array</returns>
 		private char[] RandomizeCode()
 		{
-			char[] _letters = new char[9]{'A','B','C','D','E','F','G','H','I' }; //A char array to store letters
+			char[] _digits = new char[18]{'A','B','C','D','E','F','G','H','I','1','2','3','4','5','6','7','8','9' }; //A char array to store digits
 			char[] _code = new char[6]; //the main char array that gets returned, set to size 6.
 			for (int i = 0; i < _code.Length; i++)
 			{
-				char _c = '0';
-				int _num = Random.Range(1,10); // Grabs a random number from 1 to 9
-				bool _isLetter = Random.Range(0, 100) > 50; // 50% chance to make the code a letter or number
-				if (_isLetter) 
-				{
-					_c = _letters[_num-1]; //Sets _c to a letter based on the random number
-				} 
-				else 
-				{
-					_c = (char)('0'+_num); //Sets _c to the random number.
-				}
+				char _c = _digits[Random.Range(0,_digits.Length)];
 				_code[i] = _c;
 				Debug.Log($"Set \'{i}\' of the code to \'{_c}\'");
 			}
