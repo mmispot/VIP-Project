@@ -68,6 +68,7 @@ namespace VIPProject.EditorTools
             PlayerSetupTool.BuildPromptUI(Object.FindFirstObjectByType<VIPProject.Player.PlayerInteractor>());
 
             ItemSearchPuzzle puzzle = AddPuzzleToScene(cutscene, Vector3.zero, BlockoutSpawnPoints);
+            ItemInspectionSetup.Apply();
             Selection.activeGameObject = puzzle.gameObject;
 
             PlayerSetupTool.EnsureFolder("Assets/Scenes");

@@ -5,6 +5,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Events;
 using VIPProject.Items;
+using VIPProject.Player;
 
 namespace VIPProject.Puzzles
 {
@@ -20,6 +21,7 @@ namespace VIPProject.Puzzles
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private const char NoCode = '\0';
 
         private readonly List<GameObject> _spawned = new List<GameObject>();
         private readonly List<string> _clueLines = new List<string>();
@@ -33,6 +35,7 @@ namespace VIPProject.Puzzles
         private bool _solved;
         private bool _failed;
         private bool _restartPending;
+        private int _generation;
         private Coroutine _resetRoutine;
 
         [Header("Content")]
@@ -56,6 +59,11 @@ namespace VIPProject.Puzzles
         [SerializeField] private bool resetOnWrongPick = true;
         [Tooltip("Seconds the player sees the 'try again' state (items locked) before the layout re-rolls. 0 = instant.")]
         [SerializeField, Min(0f)] private float resetDelay = 2f;
+
+        [Header("Inspection")]
+        [Tooltip("Optional. When set, a correct item is held up for inspection and its code character must be found on it. " +
+                 "When empty the character is revealed on pickup. Scene object: wired by Tools > VIP > Setup Item Inspection.")]
+        [SerializeField] private ItemInspector inspector;
 
         [Header("Events")]
         [SerializeField] private UnityEvent onSolved;
@@ -153,6 +161,7 @@ namespace VIPProject.Puzzles
 
         private void Begin()
         {
+            _generation++;
             ClearSpawned();
             _progress = 0;
             _collected.Clear();
@@ -170,15 +179,18 @@ namespace VIPProject.Puzzles
             PuzzleSequenceGenerator.Shuffle(_pointOrder, rng);
 
             int point = 0;
-            foreach (PuzzlePick target in _targets) Spawn(target, spawnPoints[_pointOrder[point++]]);
-            foreach (PuzzlePick decoy in layout.Decoys) Spawn(decoy, spawnPoints[_pointOrder[point++]]);
+            for (int i = 0; i < _targets.Count; i++)
+                Spawn(_targets[i], spawnPoints[_pointOrder[point++]], _code[i]);
+            foreach (PuzzlePick decoy in layout.Decoys)
+                Spawn(decoy, spawnPoints[_pointOrder[point++]], NoCode);
 
             ProgressChanged?.Invoke();
         }
 
         private string Describe(PuzzlePick pick) => $"{set.Colors[pick.Color].DisplayName} {set.Items[pick.Item].DisplayName}";
 
-        private void Spawn(PuzzlePick pick, Transform point)
+        // codeChar is printed on the item for inspection; NoCode (decoys) means no label.
+        private void Spawn(PuzzlePick pick, Transform point, char codeChar)
         {
             PuzzleItemData data = set.Items[pick.Item];
             GameObject go;
@@ -208,28 +220,32 @@ namespace VIPProject.Puzzles
             if (!go.TryGetComponent(out ItemPickup pickup)) pickup = go.AddComponent<ItemPickup>();
             pickup.SetLabel(go.name);
             pickup.SetBurstColor(set.Colors[pick.Color].Color);
-            pickup.PickedUp += _ => OnPicked(pick);
+            CodeLabel label = inspector != null && codeChar != NoCode ? CodeLabel.Attach(go, codeChar) : null;
+            pickup.PickedUp += _ => OnPicked(pick, go, pickup, label);
 
             _spawned.Add(go);
         }
 
-        private void OnPicked(PuzzlePick pick)
+        private void OnPicked(PuzzlePick pick, GameObject item, ItemPickup pickup, CodeLabel label)
         {
             if (_solved || _failed) return;
 
             if (pick.Equals(_targets[_progress]))
             {
-                _collected.Append(_code[_progress]);
-                _progress++;
-                if (_progress >= _targets.Count)
+                if (inspector == null || label == null)
                 {
-                    _solved = true;
-                    ClearSpawned();
-                    ProgressChanged?.Invoke();
-                    onSolved.Invoke();
+                    CompleteStep();
                     return;
                 }
-                ProgressChanged?.Invoke();
+
+                // The item stays in the world while the inspector holds it; the code slot is earned when the view closes.
+                pickup.KeepVisible();
+                int generation = _generation;
+                inspector.Inspect(item.transform, label, () =>
+                {
+                    if (item != null) item.SetActive(false);
+                    if (generation == _generation) CompleteStep(); // ignore a view that outlived a re-roll
+                });
                 return;
             }
 
@@ -243,6 +259,22 @@ namespace VIPProject.Puzzles
             onWrongPick.Invoke();
 
             if (resetOnWrongPick && !pause) Begin();
+        }
+
+        // Earns the next code character and moves on (or solves the puzzle).
+        private void CompleteStep()
+        {
+            _collected.Append(_code[_progress]);
+            _progress++;
+            if (_progress >= _targets.Count)
+            {
+                _solved = true;
+                ClearSpawned();
+                ProgressChanged?.Invoke();
+                onSolved.Invoke();
+                return;
+            }
+            ProgressChanged?.Invoke();
         }
 
         private IEnumerator ResetAfterDelay()

@@ -17,6 +17,7 @@ namespace VIPProject.Items
         private Vector3 _basePosition;
         private string _prompt;
         private bool _collected;
+        private bool _keepVisible;
 
         [Tooltip("Any ScriptableObject: an ItemData, or your own item/quest/key type. Optional.")]
         [FormerlySerializedAs("item")]
@@ -66,6 +67,16 @@ namespace VIPProject.Items
         /// <summary>Tint for the pickup burst, e.g. the item's puzzle color.</summary>
         public void SetBurstColor(Color color) => burstColor = color;
 
+        /// <summary>
+        /// Call from a PickedUp handler to stop the pickup hiding itself (e.g. the item is about to be inspected).
+        /// Also stops the idle spin/bob so whoever took over can move it. The caller must hide it afterwards.
+        /// </summary>
+        public void KeepVisible()
+        {
+            _keepVisible = true;
+            enabled = false;
+        }
+
         public void Interact(GameObject interactor)
         {
             if (_collected) return;
@@ -79,7 +90,7 @@ namespace VIPProject.Items
 
             PickedUp?.Invoke(payload);
             onPickedUp?.Invoke(); // null when the pickup was added at runtime (e.g. spawned by the puzzle)
-            gameObject.SetActive(false);
+            if (!_keepVisible) gameObject.SetActive(false);
         }
     }
 }
