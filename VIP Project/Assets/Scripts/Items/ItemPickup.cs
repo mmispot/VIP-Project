@@ -30,6 +30,11 @@ namespace VIPProject.Items
         [SerializeField] private float bobHeight = 0.05f;
         [SerializeField] private float bobSpeed = 2f;
 
+        [Header("Pickup effect")]
+        [Tooltip("Small particle burst when collected (blockout VFX).")]
+        [SerializeField] private bool burstOnPickup = true;
+        [SerializeField] private Color burstColor = Color.white;
+
         public ScriptableObject Payload => payload;
         public string Prompt => _prompt;
         public UnityEvent OnPickedUp => onPickedUp;
@@ -58,10 +63,19 @@ namespace VIPProject.Items
             _prompt = string.IsNullOrEmpty(label) ? verb : $"{verb} {label}";
         }
 
+        /// <summary>Tint for the pickup burst, e.g. the item's puzzle color.</summary>
+        public void SetBurstColor(Color color) => burstColor = color;
+
         public void Interact(GameObject interactor)
         {
             if (_collected) return;
             _collected = true;
+
+            if (burstOnPickup)
+            {
+                var rend = GetComponentInChildren<Renderer>();
+                if (rend != null) PickupBurst.Play(rend.bounds.center, burstColor, rend.sharedMaterial);
+            }
 
             PickedUp?.Invoke(payload);
             onPickedUp?.Invoke(); // null when the pickup was added at runtime (e.g. spawned by the puzzle)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -30,6 +31,9 @@ namespace VIPProject.Puzzles
         private int _progress;
         private int _attempt;
         private bool _solved;
+        private bool _failed;
+        private bool _restartPending;
+        private Coroutine _resetRoutine;
 
         [Header("Content")]
         [Tooltip("The items and colors to search for. Needs at least as many of each as targets.")]
@@ -50,6 +54,8 @@ namespace VIPProject.Puzzles
         [SerializeField] private int seed;
         [Tooltip("A wrong pick restarts the search with a fresh layout (the code stays the same).")]
         [SerializeField] private bool resetOnWrongPick = true;
+        [Tooltip("Seconds the player sees the 'try again' state (items locked) before the layout re-rolls. 0 = instant.")]
+        [SerializeField, Min(0f)] private float resetDelay = 2f;
 
         [Header("Events")]
         [SerializeField] private UnityEvent onSolved;
@@ -59,6 +65,8 @@ namespace VIPProject.Puzzles
         public UnityEvent OnSolved => onSolved;
         public int Progress => _progress;
         public bool Solved => _solved;
+        /// <summary>True while the wrong-pick "try again" pause runs. Items are locked until the re-roll.</summary>
+        public bool Failed => _failed;
         /// <summary>The full random code for the safe. Same for the whole session, even after resets.</summary>
         public string Code => _code;
         /// <summary>Characters earned so far, e.g. "A7".</summary>
@@ -84,6 +92,26 @@ namespace VIPProject.Puzzles
             Begin();
         }
 
+        private void OnEnable()
+        {
+            // Disabled during the try-again pause: the routine is gone, so re-roll now (Start has run by then).
+            if (_restartPending && _targets != null)
+            {
+                _restartPending = false;
+                Begin();
+            }
+        }
+
+        private void OnDisable()
+        {
+            _resetRoutine = null; // Unity stops the coroutine itself on disable.
+            if (_failed)
+            {
+                _failed = false;
+                _restartPending = true;
+            }
+        }
+
         /// <summary>Clue text for target i, e.g. "Red Crate".</summary>
         public string GetClueLine(int index) => index >= 0 && index < _clueLines.Count ? _clueLines[index] : string.Empty;
 
@@ -91,6 +119,9 @@ namespace VIPProject.Puzzles
         public void Restart()
         {
             if (!isActiveAndEnabled) return;
+            if (_resetRoutine != null) StopCoroutine(_resetRoutine);
+            _resetRoutine = null;
+            _failed = false;
             _solved = false;
             Begin();
         }
@@ -176,6 +207,7 @@ namespace VIPProject.Puzzles
             // ItemPickup caches its start position in Awake, so it is added after positioning.
             if (!go.TryGetComponent(out ItemPickup pickup)) pickup = go.AddComponent<ItemPickup>();
             pickup.SetLabel(go.name);
+            pickup.SetBurstColor(set.Colors[pick.Color].Color);
             pickup.PickedUp += _ => OnPicked(pick);
 
             _spawned.Add(go);
@@ -183,7 +215,7 @@ namespace VIPProject.Puzzles
 
         private void OnPicked(PuzzlePick pick)
         {
-            if (_solved) return;
+            if (_solved || _failed) return;
 
             if (pick.Equals(_targets[_progress]))
             {
@@ -202,11 +234,37 @@ namespace VIPProject.Puzzles
             }
 
             // Wrong pick.
+            bool pause = resetOnWrongPick && resetDelay > 0f;
+            if (resetOnWrongPick) _attempt++;
+            // The routine runs synchronously up to its first yield, so Failed is already true for listeners below.
+            if (pause) _resetRoutine = StartCoroutine(ResetAfterDelay());
+
             WrongPick?.Invoke();
             onWrongPick.Invoke();
-            if (!resetOnWrongPick) return;
-            _attempt++;
+
+            if (resetOnWrongPick && !pause) Begin();
+        }
+
+        private IEnumerator ResetAfterDelay()
+        {
+            _failed = true;
+            LockSpawned();
+            yield return new WaitForSeconds(resetDelay);
+            _failed = false;
+            _resetRoutine = null;
             Begin();
+        }
+
+        // Disabling the colliders makes the remaining items un-interactable without hiding them,
+        // so the player can see what they missed during the pause.
+        private void LockSpawned()
+        {
+            foreach (GameObject go in _spawned)
+            {
+                if (go == null) continue;
+                foreach (Collider col in go.GetComponentsInChildren<Collider>())
+                    col.enabled = false;
+            }
         }
 
         private void ClearSpawned()
