@@ -4,30 +4,30 @@ namespace VIPProject.Core.GameManager
 {
 	public enum GameState
 	{
-		None,
+		None = 0,
 		Title,
 		Game,
 		End,
 	}
 	public enum PlayerState
 	{
-		None,
+		None = 0,
 		Active,
 		Inactive,
 		Inspecting
 	}
 	public enum Experience
 	{
-		None,
-		CentralVisionLoss,
-		TunnelVision,
-		Floaters,
-		ColorBlindNoRed,
-		ColorBlindNoGreen,
-		ColorBlindNoBlue,
-		ColorBlindMono,
-		FarSight,
-		CloseSight,
+		None = 0,
+		CentralVisionLoss = 1,
+		TunnelVision = 2,
+		Floaters = 3,
+		ColorBlindNoRed = 4,
+		ColorBlindNoGreen = 5,
+		ColorBlindNoBlue = 6,
+		ColorBlindMono = 7,
+		FarSight = 8,
+		CloseSight = 9,
 	}
 	public class GameManager : MonoBehaviour
 	{
@@ -49,7 +49,9 @@ namespace VIPProject.Core.GameManager
 			if (debugEnabled)
 			{
 				StartGameDebug();
+				return;
 			}
+			gameState = GameState.Title;
 		}
 		private void Awake()
 		{
@@ -66,11 +68,15 @@ namespace VIPProject.Core.GameManager
 		}
 		public void ChoiceMenu()
 		{
-
+			GameSceneManager.Instance.SpawnDisabilityScreen();
 		}
-
-		public void StartGame(Experience _experience)
+		/// <summary>
+		/// Function that starts the game. Called with a canvas UI button.
+		/// </summary>
+		/// <param name="i">Experience in form of int. int is used because it works with canvas UI</param>
+		public void StartGame(int i)
 		{
+			Experience _experience = (Experience)i;
 			if (!debugEnabled)
 			{
 				GameSceneManager.Instance.LoadGame();
@@ -80,6 +86,18 @@ namespace VIPProject.Core.GameManager
 			playerState = PlayerState.Active;
 			playerCode = new char[6];
 			endGameCode = RandomizeCode();
+			Debug.Log($"Starting Game with {_experience}({i})");
+		}
+		public void EndGame()
+		{
+			GameSceneManager.Instance.LoadEnd();
+			gameState = GameState.End;
+			playerState = PlayerState.None;
+		}
+		public void LoadTitle()
+		{
+			GameSceneManager.Instance.LoadStart();
+			gameState = GameState.Title;
 		}
 		/// <summary>
 		/// Makes a random char array of size 6. It makes a random code from 1-9 and A-I.
@@ -109,10 +127,6 @@ namespace VIPProject.Core.GameManager
 			return _code;
 		}
 
-		public void EndGame()
-		{
-
-		}
 		private string CharArrayToString(char[] _code)
 		{
 			StringBuilder _sb = new StringBuilder();
@@ -165,7 +179,7 @@ namespace VIPProject.Core.GameManager
 		public void StartGameDebug()
 		{
 			debugEnabled = true;
-			StartGame(debugExperience);
+			StartGame((int)debugExperience);
 		}
 		[ContextMenu("SetPlayerCode01Debug")]
 		public void SetPlayerCode01Debug()
