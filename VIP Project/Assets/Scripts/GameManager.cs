@@ -127,5 +127,16 @@ namespace VIPProject.Core.GameManager
 			}
 			return _sb.ToString();
 		}
+		/// <summary>
+		/// Gets a character from the code at the appointed point in the endGameCode array.
+		/// </summary>
+		/// <param name="i">The position in the array you want to get. (starting at 1)</param>
+		/// <returns></returns>
+		public char GetCodeAtPoint(int i)
+		{
+			i = Mathf.Clamp(i, 1, endGameCode.Length);
+			char _c = endGameCode[i - 1];
+			return _c;
+		}
 	}
 }
