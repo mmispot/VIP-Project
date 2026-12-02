@@ -1,5 +1,4 @@
 using UnityEngine;
-using Random = UnityEngine.Random;
 using System.Text;
 namespace VIPProject.Core.GameManager
 {
@@ -43,6 +42,8 @@ namespace VIPProject.Core.GameManager
 		[Header("Debugging")]
 		[SerializeField] private bool debugEnabled = false;
 		[SerializeField] private Experience debugExperience = Experience.None;
+		[SerializeField] private char debugChar = '0';
+		[SerializeField] private int debugInt = 1;
 		private void Start()
 		{
 			if (debugEnabled)
@@ -112,12 +113,6 @@ namespace VIPProject.Core.GameManager
 		{
 
 		}
-		[ContextMenu("Start Game Debug")]
-		public void StartGameDebug()
-		{
-			debugEnabled = true;
-			StartGame(debugExperience);
-		}
 		private string CharArrayToString(char[] _code)
 		{
 			StringBuilder _sb = new StringBuilder();
@@ -137,6 +132,56 @@ namespace VIPProject.Core.GameManager
 			i = Mathf.Clamp(i, 1, endGameCode.Length);
 			char _c = endGameCode[i - 1];
 			return _c;
+		}
+		/// <summary>
+		/// Sets the next empty digit in the player code
+		/// </summary>
+		/// <param name="c"></param>
+		public void SetPlayerCodeDigit(char c)
+		{
+			int i = 0;
+			bool _foundEmpty = false;
+			foreach (char _c in playerCode)
+			{
+				if (_c == new char()) { _foundEmpty = true; break; }
+				i++;
+			}
+			if (!_foundEmpty) { Debug.LogWarning("Couldn't find an empty spot in playerCode. playerCode is probably fully filled."); return; }
+			playerCode[i] = c;
+			Debug.Log($"Set {c} at {i + 1}");
+		}
+		/// <summary>
+		/// Sets a digit in the player code at position
+		/// </summary>
+		/// <param name="c"></param>
+		/// <param name="i"></param>
+		public void SetPlayerCodeDigit(char c, int i)
+		{
+			i = Mathf.Clamp(i,1,playerCode.Length);
+			playerCode[i-1] = c;
+			Debug.Log($"Set {c} at {i}");
+		}
+		[ContextMenu("Start Game Debug")]
+		public void StartGameDebug()
+		{
+			debugEnabled = true;
+			StartGame(debugExperience);
+		}
+		[ContextMenu("SetPlayerCode01Debug")]
+		public void SetPlayerCode01Debug()
+		{
+			SetPlayerCodeDigit(debugChar);
+		}
+		[ContextMenu("SetPlayerCode02Debug")]
+		public void SetPlayerCode02Debug()
+		{
+			SetPlayerCodeDigit(debugChar, debugInt);
+		}
+		[ContextMenu("MatchCharDebug")]
+		public void MatchCharDebug()
+		{
+			bool b = endGameCode[debugInt] == playerCode[debugInt];
+			Debug.Log(b);
 		}
 	}
 }

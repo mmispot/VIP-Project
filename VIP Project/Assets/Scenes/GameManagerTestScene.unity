@@ -155,6 +155,8 @@ MonoBehaviour:
   playerCode: 000000000000000000000000t
   debugEnabled: 1
   debugExperience: 1
+  debugChar: 65
+  debugInt: 1
 --- !u!4 &704995407
 Transform:
   m_ObjectHideFlags: 0
