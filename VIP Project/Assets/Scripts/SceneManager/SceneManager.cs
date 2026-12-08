@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class GameSceneManager : MonoBehaviour
 {
     public RectTransform disabilityScreen;
+    public RectTransform mainUIscreen;
 
     public static GameSceneManager Instance { get; private set; }
 
@@ -21,5 +22,9 @@ public class GameSceneManager : MonoBehaviour
 
     public void Quit() => Application.Quit();
 
-    public void SpawnDisabilityScreen() => disabilityScreen.gameObject.SetActive(true);
+    public void SpawnDisabilityScreen()
+    {
+        disabilityScreen.gameObject.SetActive(true);
+        mainUIscreen.gameObject.SetActive(false);
+    }
 }
