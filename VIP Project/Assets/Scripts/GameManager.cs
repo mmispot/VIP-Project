@@ -111,7 +111,6 @@ namespace VIPProject.Core.GameManager
             //Sets the custom pass for the experience
             Camera main = Camera.main;
             Debug.Log(main.name);
-            //Debug.Log(main.GetComponent<CustomPassVolume>());
 
             FullScreenCustomPass fsp = FullScreenCustomPass.CreateFullScreenPass(fullscreenMaterials[i - 1]);
             fsp.fullscreenPassMaterial = GetMaterialForExperience();
