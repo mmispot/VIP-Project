@@ -2,80 +2,81 @@ using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
-
-// Put this on the Camera. Mouse look + WASD/QE free-fly (debug cam).
-public class MouseLook : MonoBehaviour
+namespace VIPProject.TempScript
 {
-    [SerializeField] float sensitivity = 0.1f;   // degrees per mouse unit
-    [SerializeField] float minPitch = -89f;
-    [SerializeField] float maxPitch = 89f;
-
-    [Header("Movement")]
-    [SerializeField] float moveSpeed = 5f;       // units per second
-    [SerializeField] float fastMultiplier = 4f;  // while holding Left Shift
-    [SerializeField] float slowMultiplier = 0.2f; // while holding Left Ctrl
-
-    float yaw;
-    float pitch;
-
-    void Start()
+    // Put this on the Camera. Mouse look + WASD/QE free-fly (debug cam).
+    public class MouseLook : MonoBehaviour
     {
-        Vector3 e = transform.eulerAngles;
-        yaw = e.y;
-        pitch = e.x > 180f ? e.x - 360f : e.x;
+        [SerializeField] float sensitivity = 0.1f;   // degrees per mouse unit
+        [SerializeField] float minPitch = -89f;
+        [SerializeField] float maxPitch = 89f;
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-    }
+        [Header("Movement")]
+        [SerializeField] float moveSpeed = 5f;       // units per second
+        [SerializeField] float fastMultiplier = 4f;  // while holding Left Shift
+        [SerializeField] float slowMultiplier = 0.2f; // while holding Left Ctrl
 
-    void Update()
-    {
-        // Esc frees the cursor, click locks it again.
-        if (EscapePressed()) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
-        if (Cursor.lockState != CursorLockMode.Locked)
+        float yaw;
+        float pitch;
+
+        void Start()
         {
-            if (ClickPressed()) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
-            return;
+            Vector3 e = transform.eulerAngles;
+            yaw = e.y;
+            pitch = e.x > 180f ? e.x - 360f : e.x;
+
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
         }
 
-        Vector2 delta = ReadMouseDelta();
-        yaw += delta.x * sensitivity;
-        pitch = Mathf.Clamp(pitch - delta.y * sensitivity, minPitch, maxPitch);
-        transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        void Update()
+        {
+            // Esc frees the cursor, click locks it again.
+            if (EscapePressed()) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (Cursor.lockState != CursorLockMode.Locked)
+            {
+                if (ClickPressed()) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+                return;
+            }
 
-        Move();
-    }
+            Vector2 delta = ReadMouseDelta();
+            yaw += delta.x * sensitivity;
+            pitch = Mathf.Clamp(pitch - delta.y * sensitivity, minPitch, maxPitch);
+            transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
 
-    void Move()
-    {
-        // x = strafe (A/D), y = vertical (Q/E), z = forward (W/S)
-        Vector3 input = ReadMoveInput();
-        if (input == Vector3.zero) return;
+            Move();
+        }
 
-        float speed = moveSpeed;
-        if (FastHeld()) speed *= fastMultiplier;
-        if (SlowHeld()) speed *= slowMultiplier;
+        void Move()
+        {
+            // x = strafe (A/D), y = vertical (Q/E), z = forward (W/S)
+            Vector3 input = ReadMoveInput();
+            if (input == Vector3.zero) return;
 
-        // Forward/strafe follow where the camera looks; Q/E move along world up/down.
-        Vector3 dir = transform.right * input.x + Vector3.up * input.y + transform.forward * input.z;
-        if (dir.sqrMagnitude > 1f) dir.Normalize();
+            float speed = moveSpeed;
+            if (FastHeld()) speed *= fastMultiplier;
+            if (SlowHeld()) speed *= slowMultiplier;
 
-        // unscaledDeltaTime so it still works if Time.timeScale = 0 (paused debugging).
-        transform.position += dir * (speed * Time.unscaledDeltaTime);
-    }
+            // Forward/strafe follow where the camera looks; Q/E move along world up/down.
+            Vector3 dir = transform.right * input.x + Vector3.up * input.y + transform.forward * input.z;
+            if (dir.sqrMagnitude > 1f) dir.Normalize();
 
-    Vector3 ReadMoveInput()
-    {
-        Vector3 v = Vector3.zero;
+            // unscaledDeltaTime so it still works if Time.timeScale = 0 (paused debugging).
+            transform.position += dir * (speed * Time.unscaledDeltaTime);
+        }
+
+        Vector3 ReadMoveInput()
+        {
+            Vector3 v = Vector3.zero;
 #if ENABLE_INPUT_SYSTEM
-        Keyboard k = Keyboard.current;
-        if (k == null) return v;
-        if (k.wKey.isPressed) v.z += 1f;
-        if (k.sKey.isPressed) v.z -= 1f;
-        if (k.dKey.isPressed) v.x += 1f;
-        if (k.aKey.isPressed) v.x -= 1f;
-        if (k.eKey.isPressed) v.y += 1f;
-        if (k.qKey.isPressed) v.y -= 1f;
+            Keyboard k = Keyboard.current;
+            if (k == null) return v;
+            if (k.wKey.isPressed) v.z += 1f;
+            if (k.sKey.isPressed) v.z -= 1f;
+            if (k.dKey.isPressed) v.x += 1f;
+            if (k.aKey.isPressed) v.x -= 1f;
+            if (k.eKey.isPressed) v.y += 1f;
+            if (k.qKey.isPressed) v.y -= 1f;
 #else
         if (Input.GetKey(KeyCode.W)) v.z += 1f;
         if (Input.GetKey(KeyCode.S)) v.z -= 1f;
@@ -84,51 +85,52 @@ public class MouseLook : MonoBehaviour
         if (Input.GetKey(KeyCode.E)) v.y += 1f;
         if (Input.GetKey(KeyCode.Q)) v.y -= 1f;
 #endif
-        return v;
-    }
+            return v;
+        }
 
-    bool FastHeld()
-    {
+        bool FastHeld()
+        {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+            return Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
 #else
         return Input.GetKey(KeyCode.LeftShift);
 #endif
-    }
+        }
 
-    bool SlowHeld()
-    {
+        bool SlowHeld()
+        {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.leftCtrlKey.isPressed;
+            return Keyboard.current != null && Keyboard.current.leftCtrlKey.isPressed;
 #else
         return Input.GetKey(KeyCode.LeftControl);
 #endif
-    }
+        }
 
-    bool EscapePressed()
-    {
+        bool EscapePressed()
+        {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 #else
         return Input.GetKeyDown(KeyCode.Escape);
 #endif
-    }
+        }
 
-    bool ClickPressed()
-    {
+        bool ClickPressed()
+        {
 #if ENABLE_INPUT_SYSTEM
-        return Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+            return Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 #else
         return Input.GetMouseButtonDown(0);
 #endif
-    }
+        }
 
-    Vector2 ReadMouseDelta()
-    {
+        Vector2 ReadMouseDelta()
+        {
 #if ENABLE_INPUT_SYSTEM
-        return Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
+            return Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
 #else
         return new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 10f;
 #endif
+        }
     }
 }
