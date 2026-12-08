@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 07d20fe62f7bb0e4daf6633d95c9fc80
+guid: 589976fb3830b0b4da2d80ebed51aabb
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4584932652856538760
-    second: eyesopen_0
+      213: -8936980066941549686
+    second: dicht_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: eyesopen_0
+      name: dicht_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1500
-        height: 528
+        width: 1920
+        height: 1080
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 87985635b0c0f50c0800000000000000
-      internalID: -4584932652856538760
+      spriteID: a83c331baf779f380800000000000000
+      internalID: -8936980066941549686
       vertices: []
       indices: 
       edges: []

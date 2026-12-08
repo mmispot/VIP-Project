@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 648522c11adb0a942a062051829e2beb
+guid: afde7e4d8ead3f84fad69056413611af
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7072154990095585596
-    second: eyesclosed_0
+      213: -5680835434184144748
+    second: open_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: eyesclosed_0
+      name: open_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1492
-        height: 501
+        width: 1920
+        height: 1080
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4cea8d2a188aadd90800000000000000
-      internalID: -7072154990095585596
+      spriteID: 498800e554e9921b0800000000000000
+      internalID: -5680835434184144748
       vertices: []
       indices: 
       edges: []
