@@ -144,7 +144,7 @@ Material:
     - _BlendMode: 0
     - _BlueChannal: 1
     - _CoatMask: 0
-    - _ColorMode: 1
+    - _ColorMode: 2
     - _CullMode: 2
     - _CullModeForward: 2
     - _Cutoff: 0.5
