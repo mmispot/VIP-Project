@@ -17,6 +17,7 @@ namespace VIPProject.Items
         private Vector3 _basePosition;
         private string _prompt;
         private bool _collected;
+        private bool _keepVisible;
 
         [Tooltip("Any ScriptableObject: an ItemData, or your own item/quest/key type. Optional.")]
         [FormerlySerializedAs("item")]
@@ -29,6 +30,11 @@ namespace VIPProject.Items
         [SerializeField] private float spinSpeed = 60f;
         [SerializeField] private float bobHeight = 0.05f;
         [SerializeField] private float bobSpeed = 2f;
+
+        [Header("Pickup effect")]
+        [Tooltip("Small particle burst when collected (blockout VFX).")]
+        [SerializeField] private bool burstOnPickup = true;
+        [SerializeField] private Color burstColor = Color.white;
 
         public ScriptableObject Payload => payload;
         public string Prompt => _prompt;
@@ -52,14 +58,39 @@ namespace VIPProject.Items
                 transform.position = _basePosition + Vector3.up * (Mathf.Sin(Time.time * bobSpeed) * bobHeight);
         }
 
+        /// <summary>Overrides the prompt label for pickups spawned at runtime (e.g. "Red Crate").</summary>
+        public void SetLabel(string label)
+        {
+            _prompt = string.IsNullOrEmpty(label) ? verb : $"{verb} {label}";
+        }
+
+        /// <summary>Tint for the pickup burst, e.g. the item's puzzle color.</summary>
+        public void SetBurstColor(Color color) => burstColor = color;
+
+        /// <summary>
+        /// Call from a PickedUp handler to stop the pickup hiding itself (e.g. the item is about to be inspected).
+        /// Also stops the idle spin/bob so whoever took over can move it. The caller must hide it afterwards.
+        /// </summary>
+        public void KeepVisible()
+        {
+            _keepVisible = true;
+            enabled = false;
+        }
+
         public void Interact(GameObject interactor)
         {
             if (_collected) return;
             _collected = true;
 
+            if (burstOnPickup)
+            {
+                var rend = GetComponentInChildren<Renderer>();
+                if (rend != null) PickupBurst.Play(rend.bounds.center, burstColor, rend.sharedMaterial);
+            }
+
             PickedUp?.Invoke(payload);
-            onPickedUp.Invoke();
-            gameObject.SetActive(false);
+            onPickedUp?.Invoke(); // null when the pickup was added at runtime (e.g. spawned by the puzzle)
+            if (!_keepVisible) gameObject.SetActive(false);
         }
     }
 }

@@ -332,7 +332,7 @@ namespace VIPProject.EditorTools
             SetRef(ui, "label", label);
         }
 
-        private static Material GetOrCreateMaterial(string name, Color color)
+        internal static Material GetOrCreateMaterial(string name, Color color)
         {
             string path = $"Assets/Materials/VIP/{name}.mat";
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -349,14 +349,14 @@ namespace VIPProject.EditorTools
             return mat;
         }
 
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             int slash = path.LastIndexOf('/');
             AssetDatabase.CreateFolder(path.Substring(0, slash), path.Substring(slash + 1));
         }
 
-        private static GameObject Box(Transform parent, string name, Vector3 pos, Vector3 size, Material mat)
+        internal static GameObject Box(Transform parent, string name, Vector3 pos, Vector3 size, Material mat)
         {
             GameObject go = Box(parent, name, pos, size);
             go.GetComponent<Renderer>().sharedMaterial = mat;
