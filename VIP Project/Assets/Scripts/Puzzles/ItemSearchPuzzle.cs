@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Events;
+using GM = VIPProject.Core.GameManager.GameManager;
 using VIPProject.Items;
 using VIPProject.Player;
 
@@ -11,7 +12,7 @@ namespace VIPProject.Puzzles
 {
     /// <summary>
     /// Item search puzzle: 6 randomly generated items are hidden around the room. The player gets a hint
-    /// for the first one; finding it reveals one character of a random code and the hint for the next, and so on.
+    /// for the first one; finding it reveals one character of GameManager's end-game code and the hint for the next, and so on.
     /// When all are found the full code is known and onSolved fires (the safe is built elsewhere and reads Code).
     /// Items, colors and positions are re-rolled after a wrong pick; the code stays the same.
     /// Self-contained: no scene-specific code, so the prefab can be dropped into any scene that has a player
@@ -75,7 +76,7 @@ namespace VIPProject.Puzzles
         public bool Solved => _solved;
         /// <summary>True while the wrong-pick "try again" pause runs. Items are locked until the re-roll.</summary>
         public bool Failed => _failed;
-        /// <summary>The full random code for the safe. Same for the whole session, even after resets.</summary>
+        /// <summary>The full code (GameManager's end-game code). Same for the whole session, even after resets.</summary>
         public string Code => _code;
         /// <summary>Characters earned so far, e.g. "A7".</summary>
         public string CollectedCode => _collected.ToString();
@@ -95,8 +96,23 @@ namespace VIPProject.Puzzles
                 return;
             }
             _block = new MaterialPropertyBlock();
-            var codeRng = seed != 0 ? new System.Random(seed) : new System.Random();
-            _code = PuzzleSequenceGenerator.GenerateCode(targetCount, codeRng);
+            if (TryResolveCode(out _code, false))
+            {
+                Begin();
+                return;
+            }
+            // GameManager's debug start runs in its own Start(), which may come after ours. Give it one frame.
+            StartCoroutine(ResolveCodeNextFrame());
+        }
+
+        private IEnumerator ResolveCodeNextFrame()
+        {
+            yield return null;
+            if (!TryResolveCode(out _code, true))
+            {
+                enabled = false;
+                yield break;
+            }
             Begin();
         }
 
@@ -132,6 +148,27 @@ namespace VIPProject.Puzzles
             _failed = false;
             _solved = false;
             Begin();
+        }
+
+        // The code always comes from GameManager (the keypad someone else owns checks that same code). No fallback:
+        // a puzzle that handed out a different code would be unsolvable, so we fail loudly instead.
+        private bool TryResolveCode(out string code, bool logErrors)
+        {
+            code = null;
+            GM gm = GM.instance;
+            if (gm == null)
+            {
+                if (logErrors) Debug.LogError("ItemSearchPuzzle: no GameManager in the scene. Start from the Title screen, " +
+                               "or add the GameManager prefab and enable its debug start.", this);
+                return false;
+            }
+            if (!GameCodeSource.TryBuild(gm.endGameCode, targetCount, out code))
+            {
+                if (logErrors) Debug.LogError($"ItemSearchPuzzle: GameManager has no usable code for {targetCount} characters " +
+                               "(endGameCode is empty or too short). StartGame() must run before this scene loads.", this);
+                return false;
+            }
+            return true;
         }
 
         private bool Validate()
