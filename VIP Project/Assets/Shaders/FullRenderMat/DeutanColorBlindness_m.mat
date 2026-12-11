@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: DeutonColorBlindness_m
+  m_Name: DeutanColorBlindness_m
   m_Shader: {fileID: -6465566751694194690, guid: 02e466cc40456904aa2d48ddab46ba26, type: 3}
   m_Parent: {fileID: 2100000, guid: 6b3cbe8fdff8f7d4a94eb8fc356e0b26, type: 2}
   m_ModifiedSerializedProperties: 0
@@ -30,6 +30,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _ColorMode: 1
     - _Severity: 1
     m_Colors: []
   m_BuildTextureStacks: []
