@@ -16,11 +16,13 @@ namespace VIPProject.EditorTools
     public class DoorCutsceneWizard : EditorWindow
     {
         private enum DoorMotion { SlideUp, SlideDown, SwingOpen90 }
+        private enum Trigger { Pickup, ItemSearchPuzzle }
 
         private Transform _door;
         private ScriptableObject _payload;
         private GameObject _pickupObject;
         private DoorMotion _motion = DoorMotion.SlideUp;
+        private Trigger _trigger = Trigger.Pickup;
         private bool _addPromptUi = true;
 
         [MenuItem("Tools/VIP/Door Cutscene Wizard")]
@@ -44,12 +46,22 @@ namespace VIPProject.EditorTools
                 new GUIContent("Open motion", "SlideUp / SlideDown move by the door's height. Swing rotates 90° around Y."), _motion);
 
             EditorGUILayout.Space();
-            _payload = (ScriptableObject)EditorGUILayout.ObjectField(
-                new GUIContent("Pickup ScriptableObject", "Any ScriptableObject: ItemData or your own type. Optional."),
-                _payload, typeof(ScriptableObject), false);
-            _pickupObject = (GameObject)EditorGUILayout.ObjectField(
-                new GUIContent("Pickup object (optional)", "Existing scene object to make the pickup. Leave empty to create a new one."),
-                _pickupObject, typeof(GameObject), true);
+            _trigger = (Trigger)EditorGUILayout.EnumPopup(
+                new GUIContent("What opens the door", "Pickup: one item. Item Search Puzzle: find 3 clued items in order."), _trigger);
+            if (_trigger == Trigger.ItemSearchPuzzle)
+            {
+                EditorGUILayout.HelpBox("Adds the Item Search Puzzle prefab next to the player. Solving it plays the cutscene. " +
+                                        "Move its SpawnPoints children to where items may appear.", MessageType.None);
+            }
+            else
+            {
+                _payload = (ScriptableObject)EditorGUILayout.ObjectField(
+                    new GUIContent("Pickup ScriptableObject", "Any ScriptableObject: ItemData or your own type. Optional."),
+                    _payload, typeof(ScriptableObject), false);
+                _pickupObject = (GameObject)EditorGUILayout.ObjectField(
+                    new GUIContent("Pickup object (optional)", "Existing scene object to make the pickup. Leave empty to create a new one."),
+                    _pickupObject, typeof(GameObject), true);
+            }
             _addPromptUi = EditorGUILayout.ToggleLeft("Add '[E] Pick up' prompt UI if the scene has none", _addPromptUi);
 
             EditorGUILayout.Space();
@@ -83,7 +95,12 @@ namespace VIPProject.EditorTools
             so.FindProperty("openEuler").vector3Value = euler;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            // 3. The pickup.
+            // 3. The trigger: a puzzle, or a single pickup.
+            if (_trigger == Trigger.ItemSearchPuzzle)
+            {
+                IntegratePuzzle(cutscene);
+                return;
+            }
             GameObject pickupGo = _pickupObject;
             if (pickupGo == null)
             {
@@ -109,21 +126,39 @@ namespace VIPProject.EditorTools
             EditorUtility.SetDirty(pickup);
 
             // 4. Interaction: needs a PlayerInteractor in the scene to press E on the pickup.
+            EnsureInteraction();
+
+            EditorSceneManager.MarkSceneDirty(pickupGo.scene);
+            Selection.activeGameObject = pickupGo;
+            EditorGUIUtility.PingObject(pickupGo);
+            Debug.Log($"VIP: '{pickupGo.name}' now opens '{_door.name}' via the cutscene. Save the scene and press Play (F9 also triggers it).");
+        }
+
+        private void IntegratePuzzle(Cutscenes.DoorCutscene cutscene)
+        {
+            // Centered on the player so the spawn points surround them; falls back to the door.
+            var movement = Object.FindFirstObjectByType<Player.PlayerMovement>();
+            Vector3 origin = movement != null ? movement.transform.position : _door.position;
+            Puzzles.ItemSearchPuzzle puzzle = ItemSearchPuzzleTools.AddPuzzleToScene(cutscene, origin, null);
+            EnsureInteraction();
+
+            Selection.activeGameObject = puzzle.gameObject;
+            EditorGUIUtility.PingObject(puzzle.gameObject);
+            Debug.Log($"VIP: Solving the item search puzzle now opens '{_door.name}'. Move the puzzle's SpawnPoints into your level, save and press Play.");
+        }
+
+        private void EnsureInteraction()
+        {
             var interactor = Object.FindFirstObjectByType<Player.PlayerInteractor>();
             if (interactor == null)
             {
-                Debug.LogWarning("VIP: This scene has no PlayerInteractor, so nothing can pick it up yet. Add PlayerInteractor to your player " +
+                Debug.LogWarning("VIP: This scene has no PlayerInteractor, so nothing can be picked up yet. Add PlayerInteractor to your player " +
                                  "(assign Input Actions + Camera Pivot), or call ItemPickup.Interact(gameObject) from your own interaction code.");
             }
             else if (_addPromptUi && Object.FindFirstObjectByType<UI.InteractionPromptUI>() == null)
             {
                 PlayerSetupTool.BuildPromptUI(interactor);
             }
-
-            EditorSceneManager.MarkSceneDirty(pickupGo.scene);
-            Selection.activeGameObject = pickupGo;
-            EditorGUIUtility.PingObject(pickupGo);
-            Debug.Log($"VIP: '{pickupGo.name}' now opens '{_door.name}' via the cutscene. Save the scene and press Play (F9 also triggers it).");
         }
 
         private static float DoorHeight(Transform door)
