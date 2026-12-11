@@ -50,8 +50,8 @@ MonoBehaviour:
   sfxSource: {fileID: 3644350284955303944}
   musSourceIntro: {fileID: 4780167972763032405}
   musSourceLoop: {fileID: 7859775957002067621}
-  gameMusIntro: {fileID: 8300000, guid: b370516658967ab459671820845c88da, type: 3}
-  gameMusLoop: {fileID: 8300000, guid: 31189c7e4c128434b8baa300608f5b0a, type: 3}
+  gameMusIntro: {fileID: 8300000, guid: 629095f0306a29d4b8e1d495ebcf0cbf, type: 3}
+  gameMusLoop: {fileID: 8300000, guid: 7dd3bfd206c78b24aa6d4216765610d5, type: 3}
   jingleSuccess: {fileID: 8300000, guid: e888b3268930cac4195b3aa8b3c0271f, type: 3}
   jingleSuccessSecret: {fileID: 8300000, guid: b1b12b1a30bbc624380c914bd89c1a78, type: 3}
   jingleFail: {fileID: 8300000, guid: 630bf2e7556ae404f889c6b389424691, type: 3}
@@ -100,7 +100,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.7
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -358,7 +358,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.7
   m_Pitch: 1
   Loop: 1
   Mute: 0
