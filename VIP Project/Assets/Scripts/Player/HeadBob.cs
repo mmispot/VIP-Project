@@ -12,7 +12,9 @@ namespace VIPProject.Player
     {
         private Vector3 _restLocalPosition;
         private float _phase;
-        private float _amplitude;       // 0..1 smoothed
+        private float _amplitude;       // smoothed, 1 = walking
+        private float _sprintBlend;     // 0 = walk, 1 = sprint (smoothed)
+        private float _sprintBlendVelocity;
         private float _landOffset;      // current landing dip (negative = down)
         private float _landVelocity;
         private float _landTarget;
@@ -38,9 +40,13 @@ namespace VIPProject.Player
         [SerializeField] private float stepsPerMetre = 1.0f;
         [Tooltip("How quickly the bob fades in and out.")]
         [SerializeField] private float blendSpeed = 5f;
-        [Tooltip("Bob strength at full sprint relative to walking. Below 1 = calmer bob while sprinting (the FOV kick sells the speed instead).")]
+        [Tooltip("Bob strength at full sprint relative to walking. Above 1 = heavier steps while running.")]
         [Range(0f, 1.5f)]
-        [SerializeField] private float sprintAmplitudeMultiplier = 0.7f;
+        [SerializeField] private float sprintAmplitudeMultiplier = 1.25f;
+        [Tooltip("Steps per metre at full sprint. Lower than walking = longer running stride.")]
+        [SerializeField] private float sprintStepsPerMetre = 0.9f;
+        [Tooltip("Seconds to ease between the walking and sprinting bob.")]
+        [SerializeField] private float sprintBlendTime = 0.25f;
 
         [Header("Landing")]
         [SerializeField] private float landDipPerMetreSecond = 0.012f;
@@ -74,6 +80,8 @@ namespace VIPProject.Player
             }
             _bumpOffset = Vector3.zero;
             _bumpVelocity = Vector3.zero;
+            _sprintBlend = 0f;
+            _sprintBlendVelocity = 0f;
             transform.localPosition = _restLocalPosition;
         }
 
@@ -82,15 +90,18 @@ namespace VIPProject.Player
             float dt = Time.deltaTime;
             float speed = movement.IsGrounded ? movement.HorizontalSpeed : 0f;
 
-            float targetAmp = Mathf.Clamp01(speed / movement.WalkSpeed);
-            if (speed > movement.WalkSpeed * 1.05f)
-                targetAmp = Mathf.Lerp(1f, sprintAmplitudeMultiplier,
-                    Mathf.InverseLerp(movement.WalkSpeed, movement.SprintSpeed, speed));
+            // Read speed even in the air, so a sprint-jump does not fall back to the walking bob.
+            float sprintTarget = Mathf.InverseLerp(movement.WalkSpeed, movement.SprintSpeed, movement.HorizontalSpeed);
+            _sprintBlend = Mathf.SmoothDamp(_sprintBlend, sprintTarget, ref _sprintBlendVelocity, sprintBlendTime);
+
+            float targetAmp = Mathf.Clamp01(speed / movement.WalkSpeed)
+                * Mathf.Lerp(1f, sprintAmplitudeMultiplier, _sprintBlend);
             _amplitude = Mathf.MoveTowards(_amplitude, targetAmp, blendSpeed * dt);
 
             // Phase follows distance so footsteps stay in sync with speed.
             // One full cycle (2π) = two steps (left + right).
-            _phase += speed * stepsPerMetre * bobSpeed * Mathf.PI * dt;
+            float cadence = Mathf.Lerp(stepsPerMetre, sprintStepsPerMetre, _sprintBlend);
+            _phase += speed * cadence * bobSpeed * Mathf.PI * dt;
             if (_phase > Mathf.PI * 2f * 1000f) _phase -= Mathf.PI * 2f * 1000f;
 
             // Pure sine curves: no sharp "bounce" cusps, so it reads as a body rolling over

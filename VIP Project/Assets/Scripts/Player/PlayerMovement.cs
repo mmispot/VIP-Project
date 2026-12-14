@@ -35,10 +35,10 @@ namespace VIPProject.Player
         [Header("Ground")]
         [SerializeField] private float walkSpeed = 1.5f;
         [SerializeField] private float sprintSpeed = 3f;
-        [Tooltip("m/s² while speeding up (~0.3 s to full speed at walkSpeed).")]
-        [SerializeField] private float acceleration = 5f;
-        [Tooltip("m/s² while slowing down (~0.2 s to a stop).")]
-        [SerializeField] private float deceleration = 7f;
+        [Tooltip("m/s² while speeding up (~0.13 s to full speed at walkSpeed).")]
+        [SerializeField] private float acceleration = 12f;
+        [Tooltip("m/s² while slowing down (~0.1 s to a stop from walking).")]
+        [SerializeField] private float deceleration = 16f;
 
         [Header("Crouch (C / gamepad East)")]
         [Tooltip("Camera pivot to lower. Auto-found as a child named 'CameraPivot' if left empty.")]
@@ -66,11 +66,13 @@ namespace VIPProject.Player
         [SerializeField] private float bumpRebound = 0.25f;
 
         [Header("Jump")]
-        [SerializeField] private float jumpHeight = 0.8f;
-        [SerializeField] private float gravity = -9.81f;
+        [SerializeField] private float jumpHeight = 0.55f;
+        [SerializeField] private float gravity = -20f;
+        [Tooltip("Gravity multiplier while falling. Above 1 = heavier on the way down, less floaty.")]
+        [SerializeField] private float fallGravityMultiplier = 1.3f;
         [Range(0f, 1f)]
         [Tooltip("Fraction of ground acceleration available in the air.")]
-        [SerializeField] private float airControl = 1f;
+        [SerializeField] private float airControl = 0.4f;
 
         public bool IsGrounded => _controller.isGrounded;
         public bool IsLocked => _locked;
@@ -167,9 +169,13 @@ namespace VIPProject.Player
                 Jumped?.Invoke();
             }
 
-            _verticalVelocity += gravity * dt;
+            float previousVertical = _verticalVelocity;
+            bool falling = !grounded && _verticalVelocity < 0f;
+            _verticalVelocity += gravity * (falling ? fallGravityMultiplier : 1f) * dt;
 
-            Vector3 velocity = _horizontalVelocity + Vector3.up * _verticalVelocity;
+            // Averaging old and new speed keeps jump height the same at any frame rate.
+            float vertical = (previousVertical + _verticalVelocity) * 0.5f;
+            Vector3 velocity = _horizontalVelocity + Vector3.up * vertical;
             CollisionFlags flags = _controller.Move(velocity * dt);
 
             if ((flags & CollisionFlags.Above) != 0 && _verticalVelocity > 0f)
