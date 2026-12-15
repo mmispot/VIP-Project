@@ -3561,8 +3561,8 @@ MonoBehaviour:
       enableFptlForForwardOpaque: 0
       enableBigTilePrepass: 0
       isFptlEnabled: 0
-  clearColorMode: 0
-  backgroundColorHDR: {r: 0.025, g: 0.07, b: 0.19, a: 0}
+  clearColorMode: 1
+  backgroundColorHDR: {r: 1024, g: 1024, b: 1024, a: 0}
   clearDepth: 1
   volumeLayerMask:
     serializedVersion: 2
@@ -4138,15 +4138,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2878284527151870466, guid: 849e9783f83f7a844b34ffb19a0fa775, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -20.63818
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2878284527151870466, guid: 849e9783f83f7a844b34ffb19a0fa775, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.2289
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2878284527151870466, guid: 849e9783f83f7a844b34ffb19a0fa775, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -8.79375
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2878284527151870466, guid: 849e9783f83f7a844b34ffb19a0fa775, type: 3}
       propertyPath: m_LocalRotation.w
