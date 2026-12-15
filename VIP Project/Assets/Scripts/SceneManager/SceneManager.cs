@@ -7,7 +7,7 @@ public class GameSceneManager : MonoBehaviour
     public RectTransform disabilityScreen;
     public RectTransform mainUIscreen;
 
-    public static GameSceneManager Instance { get; private set; }
+    public static GameSceneManager Instance { get; set; }
 
     private void Awake()
     {
