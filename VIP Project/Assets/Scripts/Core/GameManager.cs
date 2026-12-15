@@ -130,6 +130,17 @@ namespace VIPProject.Core.GameManager
             gameState = GameState.Title;
         }
         /// <summary>
+        /// Very bandaid solution to the fact that the start screen reads from that scenes GameManager 
+        /// </summary>
+        public static void DestroyInstanceLoadIntoTitle()
+        {
+            Destroy(instance);
+            instance = null;
+            GameSceneManager.Instance.LoadStart();
+            Destroy(GameSceneManager.Instance);
+            GameSceneManager.Instance = null;
+        }
+        /// <summary>
         /// Makes a random char array of size 6. It makes a random code from 1-9 and A-I.
         /// </summary>
         /// <returns>Random char array</returns>
