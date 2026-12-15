@@ -188,8 +188,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VIPProject.Player.PlayerMovement
   inputActions: {fileID: -944628639613478452, guid: 35845fe01580c41289b024647b1d1c53, type: 3}
-  walkSpeed: 1.5
-  sprintSpeed: 3
+  walkSpeed: 3
+  sprintSpeed: 4.5
   acceleration: 5
   deceleration: 7
   cameraPivot: {fileID: 0}
@@ -879,7 +879,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 23
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &319424562
 Transform:
   m_ObjectHideFlags: 0
@@ -1228,7 +1228,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &468529668
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2203,6 +2203,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameManager
       objectReference: {fileID: 0}
+    - target: {fileID: 4765714143755572631, guid: 849e9783f83f7a844b34ffb19a0fa775, type: 3}
+      propertyPath: debugEnabled
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2545,6 +2549,34 @@ PrefabInstance:
       propertyPath: inspector
       value: 
       objectReference: {fileID: 66098365}
+    - target: {fileID: 6046523496804056933, guid: 469159f70c2a1d54e9c66875682620b2, type: 3}
+      propertyPath: onSolved.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6046523496804056933, guid: 469159f70c2a1d54e9c66875682620b2, type: 3}
+      propertyPath: onSolved.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6046523496804056933, guid: 469159f70c2a1d54e9c66875682620b2, type: 3}
+      propertyPath: onSolved.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 2071224356}
+    - target: {fileID: 6046523496804056933, guid: 469159f70c2a1d54e9c66875682620b2, type: 3}
+      propertyPath: onSolved.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6046523496804056933, guid: 469159f70c2a1d54e9c66875682620b2, type: 3}
+      propertyPath: onSolved.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Play
+      objectReference: {fileID: 0}
+    - target: {fileID: 6046523496804056933, guid: 469159f70c2a1d54e9c66875682620b2, type: 3}
+      propertyPath: onSolved.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: VIPProject.Cutscenes.DoorCutscene, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 6046523496804056933, guid: 469159f70c2a1d54e9c66875682620b2, type: 3}
+      propertyPath: onSolved.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3946,7 +3978,7 @@ MonoBehaviour:
   onPickedUp:
     m_PersistentCalls:
       m_Calls: []
-  spinSpeed: 60
+  spinSpeed: 67
   bobHeight: 0.05
   bobSpeed: 2
   burstOnPickup: 1
